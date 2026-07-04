@@ -616,7 +616,27 @@ let mockLeads: Lead[] = [
   ["lead-005", "Priya Nair", "priya@example.com", "+6012 888 1005", "Referral", "lost", "cold", "480000.00", "usr-agent-b", "prj-bangi", -12, null],
   ["lead-006", "Haziq Zain", "haziq@example.com", "+6012 888 1006", "PropertyGuru", "new", "hot", "1100000.00", null, "prj-damansara", 0, 11],
   ["lead-007", "Siti Mariam", "siti@example.com", "+6012 888 1007", "Instagram", "qualified", "warm", "590000.00", "usr-agent-c", "prj-subang", -5, 15],
-  ["lead-008", "Kevin Wong", "kevin@example.com", "+6012 888 1008", "Walk-in", "contacted", "cold", "430000.00", null, "prj-cyberjaya", -6, 9]
+  ["lead-008", "Kevin Wong", "kevin@example.com", "+6012 888 1008", "Walk-in", "contacted", "cold", "430000.00", null, "prj-cyberjaya", -6, 9],
+  ["lead-009", "Nurul Ain", "nurul@example.com", "+6012 888 1009", "TikTok Ads", "new", "hot", "1250000.00", "usr-agent-a", "prj-damansara", 0, 17],
+  ["lead-010", "Marcus Lee", "marcus@example.com", "+6012 888 1010", "Google Form", "qualified", "hot", "880000.00", "usr-agent-b", "prj-cyberjaya", -1, 13],
+  ["lead-011", "Aminah Yusof", "aminah@example.com", "+6012 888 1011", "Facebook Ads", "contacted", "warm", "520000.00", "usr-agent-c", "prj-subang", -4, 10],
+  ["lead-012", "Raj Kumar", "raj@example.com", "+6012 888 1012", "Website", "won", "hot", "970000.00", "usr-agent-a", "prj-damansara", -15, null],
+  ["lead-013", "Liyana Sofia", "liyana@example.com", "+6012 888 1013", "WhatsApp", "new", "warm", "610000.00", null, "prj-subang", 0, 16],
+  ["lead-014", "Benjamin Chong", "benjamin@example.com", "+6012 888 1014", "PropertyGuru", "qualified", "cold", "390000.00", "usr-agent-b", "prj-bangi", -9, 12],
+  ["lead-015", "Syafiq Ismail", "syafiq@example.com", "+6012 888 1015", "Referral", "contacted", "hot", "1340000.00", "usr-agent-a", "prj-damansara", -2, 18],
+  ["lead-016", "Elaine Teo", "elaine@example.com", "+6012 888 1016", "Instagram", "lost", "warm", "575000.00", "usr-agent-c", "prj-cyberjaya", -18, null],
+  ["lead-017", "Zulhilmi Azman", "zulhilmi@example.com", "+6012 888 1017", "Walk-in", "new", "cold", "360000.00", null, "prj-bangi", -1, 9],
+  ["lead-018", "Chloe Ng", "chloe@example.com", "+6012 888 1018", "TikTok Ads", "qualified", "hot", "760000.00", "usr-agent-b", "prj-cyberjaya", -3, 14],
+  ["lead-019", "Imran Danish", "imran@example.com", "+6012 888 1019", "Website", "contacted", "warm", "690000.00", "usr-agent-c", "prj-subang", -7, 11],
+  ["lead-020", "Tan Sri Wei", "sriwei@example.com", "+6012 888 1020", "Google Form", "won", "hot", "1550000.00", "usr-agent-a", "prj-damansara", -22, null],
+  ["lead-021", "Mira Hassan", "mira@example.com", "+6012 888 1021", "Facebook Ads", "new", "warm", "705000.00", "usr-agent-c", "prj-cyberjaya", 1, 10],
+  ["lead-022", "Ong Kai Jun", "kaijun@example.com", "+6012 888 1022", "PropertyGuru", "qualified", "warm", "615000.00", "usr-agent-b", "prj-subang", -10, 15],
+  ["lead-023", "Nadia Farhana", "nadia@example.com", "+6012 888 1023", "WhatsApp", "contacted", "hot", "830000.00", null, "prj-cyberjaya", -2, 12],
+  ["lead-024", "Viknesh Rao", "viknesh@example.com", "+6012 888 1024", "Referral", "lost", "cold", "410000.00", "usr-agent-b", "prj-bangi", -26, null],
+  ["lead-025", "Sarah Lim", "sarahlim@example.com", "+6012 888 1025", "Instagram", "new", "hot", "1010000.00", "usr-agent-a", "prj-damansara", 2, 16],
+  ["lead-026", "Faizal Ramli", "faizal@example.com", "+6012 888 1026", "Website", "qualified", "cold", "455000.00", "usr-agent-c", "prj-subang", -6, 17],
+  ["lead-027", "Grace Chan", "grace@example.com", "+6012 888 1027", "Google Form", "won", "warm", "735000.00", "usr-agent-c", "prj-cyberjaya", -30, null],
+  ["lead-028", "Hakim Danish", "hakim@example.com", "+6012 888 1028", "TikTok Ads", "contacted", "hot", "1180000.00", null, "prj-damansara", -1, 19]
 ].map(([id, fullName, email, phone, source, status, temperature, estimatedValue, assignedAgentId, projectId, createdOffset, followHour]) => {
   const client = { id: `client-${id}`, fullName, email, phone, normalizedPhone: phone };
   const assignedAgent = mockUsers.find((user) => user.id === assignedAgentId) ?? null;
@@ -858,8 +878,36 @@ async function mockRequest<T>(path: string, options: RequestInit = {}): Promise<
   if (parts[0] === "leads" && parts.length === 1 && method === "GET") {
     let rows = [...mockLeads];
     const status = url.searchParams.get("status");
-    if (status && status !== "open") rows = rows.filter((lead) => lead.status === status);
+    const temperature = url.searchParams.get("temperature");
+    const valueRange = url.searchParams.get("valueRange");
+    const projectId = url.searchParams.get("projectId");
+    const whatsapp = url.searchParams.get("whatsapp");
+    const assigned = url.searchParams.get("assigned");
+    const followUp = url.searchParams.get("followUp");
+    const stale = url.searchParams.get("stale");
+    const active = url.searchParams.get("active");
+
+    if (status && status !== "all" && status !== "open") rows = rows.filter((lead) => lead.status === status);
     if (status === "open") rows = rows.filter((lead) => !["won", "lost"].includes(lead.status));
+    if (temperature && temperature !== "all") rows = rows.filter((lead) => lead.temperature === temperature);
+    if (projectId && projectId !== "all") rows = rows.filter((lead) => lead.projectId === projectId);
+    if (whatsapp === "sent") rows = rows.filter((lead) => Boolean(lead.whatsappForwardedAt));
+    if (whatsapp === "not_sent") rows = rows.filter((lead) => !lead.whatsappForwardedAt);
+    if (assigned === "assigned") rows = rows.filter((lead) => Boolean(lead.assignedAgentId));
+    if (assigned === "unassigned") rows = rows.filter((lead) => !lead.assignedAgentId);
+    if (followUp === "due") rows = rows.filter((lead) => Boolean(lead.followUpAt) && new Date(lead.followUpAt as string) <= new Date(iso(1, 23)));
+    if (stale === "true") rows = rows.filter((lead) => !["won", "lost"].includes(lead.status) && new Date(lead.createdAt) <= new Date(iso(-7)));
+    if (active === "true") rows = rows.filter((lead) => !["won", "lost"].includes(lead.status));
+    if (valueRange && valueRange !== "all") {
+      rows = rows.filter((lead) => {
+        const value = Number(lead.estimatedValue);
+        if (valueRange === "under_250k") return value < 250000;
+        if (valueRange === "250k_500k") return value >= 250000 && value < 500000;
+        if (valueRange === "500k_1m") return value >= 500000 && value < 1000000;
+        if (valueRange === "1m_plus") return value >= 1000000;
+        return true;
+      });
+    }
     rows = filterBySearch(rows, url.searchParams, ["fullName", "email", "phone", "source"]);
     return paginate(rows, url.searchParams) as T;
   }

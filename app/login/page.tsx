@@ -25,13 +25,15 @@ const darkLogoThemes = new Set([
 ]);
 
 const REMEMBERED_EMAIL_KEY = "senanglead-remembered-email";
+const DEFAULT_MOCK_EMAIL = "mock.user@senanglead.local";
+const DEFAULT_MOCK_PASSWORD = "mock";
 
 export default function LoginPage() {
   const router = useRouter();
   const toast = useToast();
   const general = useWorkspaceSettings();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState(DEFAULT_MOCK_EMAIL);
+  const [password, setPassword] = useState(DEFAULT_MOCK_PASSWORD);
   const [rememberMe, setRememberMe] = useState(false);
   const [otp, setOtp] = useState("");
   const [phoneMasked, setPhoneMasked] = useState("");
@@ -58,11 +60,7 @@ export default function LoginPage() {
       toast.info("Session expired. Please sign in again");
     }
 
-    const rememberedEmail = localStorage.getItem(REMEMBERED_EMAIL_KEY) ?? "";
-    if (rememberedEmail) {
-      setEmail(rememberedEmail);
-      setRememberMe(true);
-    }
+    localStorage.removeItem(REMEMBERED_EMAIL_KEY);
   }, []);
 
   function persistRememberedEmail() {
@@ -155,7 +153,7 @@ export default function LoginPage() {
             </p>
             <label className="mt-2 grid gap-1.5">
               <span className="text-sm font-medium text-base-content/80">Email</span>
-              <input className="input input-bordered w-full" type="email" placeholder="you@company.com" value={email} disabled={mode === "verify"} onChange={(event) => setEmail(event.target.value)} />
+              <input className="input input-bordered w-full" type="email" placeholder={DEFAULT_MOCK_EMAIL} value={email} disabled={mode === "verify"} onChange={(event) => setEmail(event.target.value)} />
             </label>
             {mode === "verify" || mode === "reset" ? (
               <label className="grid gap-1.5">
